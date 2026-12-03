@@ -25,7 +25,6 @@ const workBrowser: BrowserResolver = (url: URL) => ({
 
 const workAppBundleIDs = [
   'ru.keepcoder.Telegram',
-  'ru.yandex.yamb',
   'ru.yandex.desktop.telemost',
 ];
 
@@ -54,7 +53,9 @@ let handlers: BrowserHandler[] = [
   },
   // Open Telemost links in Telemost
   {
-    match: (url) => url.host === 'telemost.360.yandex.ru' && /\/j\/\d+/.test(url.pathname),
+    match: (url) => url.protocol === 'telemost:' || (
+      url.host === 'telemost.360.yandex.ru' && /\/j\/\d+/.test(url.pathname)
+    ),
     browser: 'ru.yandex.desktop.telemost',
   },
 ];
@@ -70,7 +71,7 @@ if (isWorkOS) {
     browser: workBrowser,
   });
 
-  // Finally, open all http/https from Work Telegram in Yandex
+  // Finally, open all http/https from work apps in Yandex
   handlers.push({
     match: (url: URL, { opener }) => (
       url.protocol === 'https:' || url.protocol === 'http:'
@@ -88,6 +89,16 @@ export default {
     hideIcon: false,
   },
   rewrite: [
+    // HTTPS chat links are treated as calls by the desktop app; use its chat deep link.
+    {
+      match: (url) => (
+        url.protocol === 'https:' || url.protocol === 'http:'
+      ) && [
+        'telemost.yandex.ru',
+        'telemost.360.yandex.ru',
+      ].includes(url.host) && url.pathname === '/join' && url.hash !== '',
+      url: (url) => `telemost://ychat/${url.host}${url.pathname}${url.search}${url.hash}`,
+    },
     // Open Zoom links in Zoom App
     {
       match: (url) => url.host.includes('zoom.us') && /\/j\/\d+/.test(url.pathname),
