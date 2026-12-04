@@ -28,6 +28,12 @@ $ ./setup.sh
 The dotfiles can be easily extended to suit additional local
 requirements by using the following files:
 
+#### `~/.zprofile.local`
+
+If the `~/.zprofile.local` file exists, it will be automatically sourced
+at the end of `.zprofile`, allowing local login-shell settings and PATH
+overrides.
+
 #### `~/.zsh.local`
 
 If the `~/.zsh.local` file exists, it will be automatically sourced

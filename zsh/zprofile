@@ -62,3 +62,7 @@ less_options=(
   --dumb
 );
 export LESS="${less_options[*]}"
+
+if [[ -r "${ZDOTDIR:-$HOME}/.zprofile.local" ]]; then
+  source "${ZDOTDIR:-$HOME}/.zprofile.local"
+fi
