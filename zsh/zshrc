@@ -32,12 +32,6 @@ alias gp='git push'
 alias gs='git status'
 alias gss='git status -sb'
 
-# `cd` to Git repo root
-alias gr='[ ! -z `git rev-parse --show-cdup` ] && cd `git rev-parse --show-cdup || pwd`'
-
-# fancy diff
-alias fdiff="git diff --color --no-index "
-
 function mdcd() {
   mkdir -p "$@" && cd "$@"
 }
