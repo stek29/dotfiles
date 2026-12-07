@@ -29,8 +29,15 @@ alias gd='git diff'
 alias gl='git hist'
 alias gm='git commit -m'
 alias gp='git push'
-alias gs='git status'
+alias gst='git status'
 alias gss='git status -sb'
+
+# Temporary reminder while switching from gs to gst.
+unalias gs 2>/dev/null
+function gs() {
+  print -u2 -- 'gs: use gst for git status (gs also names Ghostscript).'
+  git status "$@"
+}
 
 function mdcd() {
   mkdir -p "$@" && cd "$@"
