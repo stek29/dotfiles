@@ -37,7 +37,6 @@ cask "deltachat"
 cask "docker-desktop"
 cask "docker/tap/sbx", trusted: true
 cask "etcher"
-cask "horos"
 cask "little-snitch"
 cask "netnewswire"
 cask "obs"

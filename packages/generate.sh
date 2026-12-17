@@ -50,7 +50,23 @@ entries() {
 keys() { entries "$1" | cut -f1 | sort -u; }
 
 entries "$tmp/installed" | grep -v -E '^tap "homebrew/' | sort -t '	' -k1,1 >"$tmp/installed.tsv"
-{ keys Brewfile; keys "$local_file"; } | sort -u >"$tmp/elsewhere"
+
+# Homebrew can't install disabled packages, so they don't belong in a Brewfile
+# even while an old copy is still installed here.
+: >"$tmp/disabled"
+if command -v jq >/dev/null 2>&1; then
+  HOMEBREW_NO_AUTO_UPDATE=1 brew info --json=v2 --installed |
+    jq -r '(.formulae[] | select(.disabled) | "brew \"\(.full_name)\""),
+           (.casks[] | select(.disabled) | "cask \"\(.full_token)\"")' |
+    sort -u >"$tmp/disabled"
+fi
+if [ -s "$tmp/disabled" ]; then
+  echo "Installed but disabled in Homebrew, left out of every Brewfile:"
+  sed 's/^/  /' "$tmp/disabled"
+  echo
+fi
+
+{ keys Brewfile; keys "$local_file"; cat "$tmp/disabled"; } | sort -u >"$tmp/elsewhere"
 
 # Everything installed that the shared and local files don't already cover:
 # taps first, then the rest, each sorted.
