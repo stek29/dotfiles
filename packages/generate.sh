@@ -3,8 +3,8 @@
 #
 # Brewfile           shared by every Mac; never edited here
 # Brewfile.<profile> work or personal; rewritten here with everything
-#                    installed that is not in Brewfile or ~/.Brewfile.local
-# ~/.Brewfile.local  this Mac only, not in git; never edited here
+#                    installed that is not in Brewfile or Brewfile.local
+# Brewfile.local     this Mac only, ignored by git; never edited here
 #
 # Afterwards it lists what needs a decision by hand: shared entries not
 # installed here, and entries that are in both profile files.
@@ -25,7 +25,7 @@ case "$profile" in
   personal) other=work ;;
   *) echo "unknown profile: $profile" >&2; exit 1 ;;
 esac
-local_file="$HOME/.Brewfile.local"
+local_file=Brewfile.local
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

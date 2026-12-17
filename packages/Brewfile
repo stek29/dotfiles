@@ -239,6 +239,6 @@ require "socket"
 profile = ENV.fetch("HOMEBREW_DOTFILES_PROFILE") do
   Socket.gethostname.split(".").first.end_with?("-osx") ? "work" : "personal"
 end
-[File.join(__dir__, "Brewfile.#{profile}"), File.expand_path("~/.Brewfile.local")].each do |file|
+["Brewfile.#{profile}", "Brewfile.local"].map { |name| File.join(__dir__, name) }.each do |file|
   instance_eval(File.read(file), file) if File.exist?(file)
 end

@@ -31,7 +31,8 @@ $ ./setup.sh
 
 [`packages/Brewfile`](packages/Brewfile) lists packages for every Mac. It then
 loads `packages/Brewfile.work` or `packages/Brewfile.personal`, and finally
-`~/.Brewfile.local` if it exists.
+`packages/Brewfile.local` if it exists. That last one is ignored by git: use
+it for packages on this Mac only. `packages/generate.sh` never edits it.
 
 A Mac whose short hostname ends in `-osx` is a work Mac; any other is
 personal. This is the same rule [`finicky/finicky.ts`](finicky/finicky.ts) uses.
@@ -101,10 +102,6 @@ unset pmodules
 This directory is automatically added to the zsh `fpath`, which allows putting local
 specific zsh functions there: completions or other autoloaded stuff.
 Shared functions live in [`zsh/zfunc`](zsh/zfunc), which is also on `fpath`.
-
-#### `~/.Brewfile.local`
-If the `~/.Brewfile.local` file exists, `packages/Brewfile` loads it last.
-Use it for packages on this Mac only; `packages/generate.sh` never edits it.
 
 #### `~/.gitconfig.local`
 If the `~/.gitconfig.local` file exists, it will be automatically
