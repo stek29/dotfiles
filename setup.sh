@@ -126,7 +126,6 @@ if ask_for_confirmation "Install pkgs (brew/cask/mas, npm, uv, vscode)?"; then
     if ! type "brew" >/dev/null; then
       print_error "No homebrew found, skipping"
     else
-      execute "brew tap Homebrew/bundle"
       execute "brew bundle --file=Brewfile" "Homebrew & Cask & Mac AppStore & VSCode"
     fi
   fi

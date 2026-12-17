@@ -22,7 +22,7 @@ helpers: `docker-credential-gh` (ghcr.io from `gh auth token`) and
 ## Installation
 
 ```sh
-$ git clone --recursive https://github.com/stek29/dotfiles.git ~/dotfiles
+$ git clone https://github.com/stek29/dotfiles.git ~/dotfiles
 $ cd ~/dotfiles
 $ ./setup.sh
 ```
