@@ -202,6 +202,7 @@ cask "warrensbox/tap/tfswitch", trusted: true
 cask "whatsapp"
 cask "windows-app"
 cask "wireshark-app"
+cask "yandex-cloud-cli"
 cask "zoom"
 krew "evict-pod"
 krew "get-all"
