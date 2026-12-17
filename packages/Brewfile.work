@@ -5,7 +5,6 @@ tap "jetbrains/utils"
 tap "warrensbox/tap"
 brew "4ier/tap/notion-cli", trusted: true
 brew "atuin"
-brew "awscurl"
 brew "colima", restart_service: :changed
 brew "coredns"
 brew "cosign"
@@ -31,6 +30,7 @@ cask "steam"
 cask "telegram"
 cask "temurin@11"
 cask "warrensbox/tap/tfswitch", trusted: true
+uv "awscurl"
 vscode "mathiasfrohlich.kotlin"
 vscode "ms-python.isort"
 vscode "ms-vscode.makefile-tools"
