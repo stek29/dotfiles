@@ -1,19 +1,8 @@
-set nocompatible              " be iMproved, required
-filetype off                  " required
-
 call plug#begin()
-
-if !has('nvim')
-	Plug 'tpope/vim-sensible'
-endif
-
 Plug 'tpope/vim-sleuth'
 Plug 'vim-airline/vim-airline'
-Plug 'lambdalisue/vim-manpager'
 Plug 'fidian/hexmode'
-
-" All of your Plugins must be added before the following line
-call plug#end()            " required
+call plug#end()
 
 set list
 set listchars=tab:>-,trail:-
@@ -47,14 +36,6 @@ hi CursorLine gui=underline cterm=underline
 
 " Dont wrap long lines pls
 set formatoptions=cqj
-
-function! s:MANPAGERIFY() abort
-	set nonumber
-
-	MANPAGER
-endfunction
-
-command! -nargs=0 MANPAGERIFY call s:MANPAGERIFY()
 
 map <F2> :setlocal spell! spelllang=en_us,ru_ru<CR>
 

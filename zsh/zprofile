@@ -47,7 +47,10 @@ path=(
   $path
 )
 
-# export MANPAGER="$(command -v nvim) -c MANPAGERIFY -"
+# Read man pages in nvim.
+if (( $+commands[nvim] )); then
+  export MANPAGER='nvim +Man!'
+fi
 
 # Make less the default pager, add some options
 less_options=(

@@ -1,87 +1,76 @@
 [alias]
-        br = branch
-        p = push
-        st = stash
-        hist = log --graph --pretty=custom
+	br = branch
+	p = push
+	st = stash
+	hist = log --graph --pretty=custom
 
 # So much color
 [color]
-        ui = auto
+	ui = auto
 
 [color "branch"]
-        current = green bold
-        local = green
-        remote = yellow
+	current = green bold
+	local = green
+	remote = yellow
 
 [color "diff"]
-        frag = magenta
-        meta = yellow
-        new = green
-        old = red
-
-[color "diff-highlight"]
-        oldNormal = red bold
-        oldHighlight = "red bold 52"
-        newNormal = "green bold"
-        newHighlight = "green bold 22"
+	frag = magenta
+	meta = yellow
+	new = green
+	old = red
 
 [color "status"]
-        added = green reverse
-        changed = yellow reverse
-        untracked = red reverse
+	added = green reverse
+	changed = yellow reverse
+	untracked = red reverse
 
 # Git mergetool
 [merge]
 	conflictStyle = zdiff3
 
 [core]
-        editor = nvim
-        attributesfile = ~/.gitattributes
-        excludesfile = ~/.gitignore
-        autocrlf = input
-        mergeoptions = --no-edit
-        ignorecase = false
+	editor = nvim
+	attributesfile = ~/.gitattributes
+	excludesfile = ~/.gitignore
+	autocrlf = input
+	ignorecase = false
 	pager = delta
 
-[diff "bin"]
-        # Use `hexdump` to diff binary files
-        textconv = hexdump -v -C
-
 [pretty]
-        custom = "%C(magenta)%h%C(red)%d %C(yellow)%ar %C(green)%s %C(yellow)(%an)"
-        #                     │        │            │            │             └─ author name
-        #                     │        │            │            └─ message
-        #                     │        │            └─ date (relative)
-        #                     │        └─ decorations (branch, heads or tags)
-        #                     └─ hash (abbreviated)
+	custom = "%C(magenta)%h%C(red)%d %C(yellow)%ar %C(green)%s %C(yellow)(%an)"
+	#                     │        │            │            │             └─ author name
+	#                     │        │            │            └─ message
+	#                     │        │            └─ date (relative)
+	#                     │        └─ decorations (branch, heads or tags)
+	#                     └─ hash (abbreviated)
 
 [help]
-        # Correct typos
-        autocorrect = 7
+	# Correct typos
+	autocorrect = 7
 
 # Push easily http://stackoverflow.com/a/23918418/89484
 [push]
-        # Make `git push` automatically push relevant
-        # annotated tags when pushing branches out
-        followTags = true
-        default = current
-        autoSetupRemote = true
+	# Make `git push` automatically push relevant
+	# annotated tags when pushing branches out
+	followTags = true
+	default = current
+	autoSetupRemote = true
 
 # Use separate file for username / github token / etc
 [include]
-        path = ~/.gitconfig.local
+	path = ~/.gitconfig.local
 
 [filter "lfs"]
-        clean = git-lfs clean -- %f
-        smudge = git-lfs smudge -- %f
-        required = true
-        process = git-lfs filter-process
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	required = true
+	process = git-lfs filter-process
 
 [fetch]
-        prune = true
+	prune = true
 
 [diff "x509"]
-        textconv = openssl x509 -text -noout -in
+	textconv = openssl x509 -text -noout -in
 [pull]
 	ff = only
 [advice]
