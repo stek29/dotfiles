@@ -1,6 +1,6 @@
 {
     "workbench.preferredLightColorTheme": "Quiet Light",
-    "workbench.preferredDarkColorTheme": "Material Theme Darker High Contrast",
+    "workbench.preferredDarkColorTheme": "Material Theme Darker",
     "window.autoDetectColorScheme": true,
     "files.insertFinalNewline": true,
     "workbench.settings.editor": "json",
@@ -62,5 +62,26 @@
     "gremlins.showInProblemPane": true,
     "[sql]": {
         "editor.defaultFormatter": "mtxr.sqltools"
+    },
+    "yaml.disableSchemaDetection": [
+        "**/.github/workflows/*.yml",
+        "**/.github/workflows/*.yaml",
+        "**/.gitea/workflows/*.yml",
+        "**/.gitea/workflows/*.yaml",
+        "**/.forgejo/workflows/*.yml",
+        "**/.forgejo/workflows/*.yaml"
+    ],
+    "gitlens.advanced.messages": {
+        "suppressDebugLoggingWarning": true
+    },
+    "json.schemaDownload.trustedDomains": {
+        "https://developer.microsoft.com/json-schemas/": true,
+        "https://docs.renovatebot.com": true,
+        "https://json-schema.org/": true,
+        "https://json.schemastore.org/": true,
+        "https://raw.githubusercontent.com/devcontainers/spec/": true,
+        "https://raw.githubusercontent.com/microsoft/vscode/": true,
+        "https://schemastore.azurewebsites.net/": true,
+        "https://www.schemastore.org/": true
     }
 }
