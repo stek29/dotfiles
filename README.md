@@ -1,10 +1,10 @@
 # stek29's Dotfiles
 
-The setup script is smart enough to back up your existing dotfiles into a `~/dotfiles_old/` directory if you already have any dotfiles of the same name as the dotfile symlinks being created in your home directory.
+The setup script is safe to re-run: links that are already right are left alone, and anything else in the way is moved to `~/dotfiles_old/` under the same path.
 
 The install script will:
 
-- back up any existing dotfiles in your home directory to `~/dotfiles_old/`
+- move any existing files in the way to `~/dotfiles_old/`
 - create symlinks to the dotfiles in `~/dotfiles/` in your home directory
 - clone the `prezto` repository from GitHub (for use with `zsh`)
 - install Homebrew bundle packages (brew/cask/mas/npm/uv/vscode) on macOS if Homebrew is available

@@ -1,227 +1,149 @@
 #!/usr/bin/env zsh
-# This symlinks all the dotfiles to ~/
-# This is safe to run multiple times and will prompt you about anything unclear
+# Link the dotfiles into ~ and optionally install packages.
+#
+# Safe to run again: links that are already right are left alone, and any
+# other file in the way is moved to ~/dotfiles_old under the same path.
+# Command output goes to setup.log next to this script.
+emulate -R zsh
 
-# Utils
-ask_for_confirmation() {
+DOTFILES_DIR=${0:A:h}
+BACKUP_DIR=$HOME/dotfiles_old
+moved=0
+LOGFILE=$DOTFILES_DIR/setup.log
+export DOTFILES_DIR
+cd $DOTFILES_DIR || exit 1
+: >$LOGFILE
+
+# Output: coloured on the terminal, plain in the log.
+log() { print -r -- "$1" >>$LOGFILE }
+info() { printf '\e[35m  %s\e[0m\n' "$1"; log "$1" }
+ok() { printf '\e[32m  [✔] %s\e[0m\n' "$1"; log "[✔] $1" }
+fail() { printf '\e[31m  [✖] %s\e[0m\n' "$1"; log "[✖] $1" }
+
+# ask QUESTION: true on yes, false on no or end of input.
+ask() {
+  local reply
   while true; do
-    read "?$(print_question "$1")" yn
-    case $yn in
-      [Yy]* ) return 0;;
-      [Nn]* ) return 1;;
-      * ) echo "Please answer yes or no.";;
+    printf '\e[33m  [?] %s [y/n] \e[0m' "$1"
+    read -r reply || { echo; return 1 }
+    case $reply in
+      [Yy]*) log "[?] $1 yes"; return 0 ;;
+      [Nn]*) log "[?] $1 no"; return 1 ;;
+      *) echo "  Please answer yes or no." ;;
     esac
   done
-  unset yn
 }
 
-print_log() {
-  printf "$1"
-  printf "$1" |\
-    sed "s/\x1B\[\([0-9]\{1,2\}\(;[0-9]\{1,2\}\)\?\)\?[mGK]//g"\
-    >>"$LOGFILE"
-}
-
-execute() {
-  echo "$ EVAL $1" >>"$LOGFILE"
-  ( eval $1 ) >>"$LOGFILE" 2>&1
-  print_result $? "${2:-$1}"
-}
-
-print_error() {
-  # Print output in red
-  print_log "\e[0;31m  [✖] $1 $2\e[0m\n"
-}
-
-print_info() {
-  # Print output in purple
-  print_log "\e[0;35m  $1\e[0m\n"
-}
-
-print_question() {
-  # Print output in yellow
-  print_log "\e[0;33m  [?] $1 [y/n] \e[0m"
-}
-
-print_result() {
-  [ $1 -eq 0 ] \
-    && print_success "$2" \
-    || print_error "$2"
-
-  [[ "$3" == "true" ]] && [ $1 -ne 0 ] \
-    && exit
-}
-
-print_success() {
-  # Print output in green
-  print_log "\e[0;32m  [✔] $1\e[0m\n"
-}
-
-mklink () {
-  local sourceFile="$1"
-  local targetFile="$2"
-  local backupToDir="$3"
-
-  if [ -d "$backupToDir" ]; then
-    backupTo="$backupToDir/$(basename "$targetFile")"
-  fi
-
-  if [ ! -e "$targetFile" ]; then
-    execute "ln -fs \"$sourceFile\" \"$targetFile\"" "$targetFile → $sourceFile"
-  elif [[ "$(readlink "$targetFile")" == "$sourceFile" ]]; then
-    print_success "$targetFile → $sourceFile"
+# run DESCRIPTION COMMAND [ARG...]: run the command with its output in the log.
+run() {
+  local desc=$1
+  shift
+  log "\$ ${(q-)@}"
+  if "$@" >>$LOGFILE 2>&1; then
+    ok $desc
   else
-    if [ ! -z "$backupTo" ]; then
-      mkdir -p "$backupToDir"
-      execute "mv \"$targetFile\" \"$backupTo\"" "Backup'd $targetFile → $backupTo"
-      execute "ln -fs \"$sourceFile\" \"$targetFile\"" "$targetFile → $sourceFile"
-    elif ask_for_confirmation "'$targetFile' already exists, do you want to overwrite it?"; then
-      rm -r "$targetFile"
-      execute "ln -fs \"$sourceFile\" \"$targetFile\"" "$targetFile → $sourceFile"
-    else
-      print_error "$targetFile → $sourceFile"
-    fi
+    fail $desc
+    return 1
   fi
 }
 
-# Get current dir (so run this script from anywhere)
-DOTFILES_DIR="$(cd "$(dirname "$0")"; pwd -P)"
-export DOTFILES_DIR
-
-# Change to the dotfiles directory
-cd "$DOTFILES_DIR"
-
-LOGFILE="$PWD/setup.log"
-# empty logfile
-: >"$LOGFILE"
-
-print_info "Workdir: $PWD"
-
-# Warn user this script will overwrite current dotfiles
-if ! ask_for_confirmation "Warning: this will overwrite your current dotfiles. Continue?"; then
-  exit 1
-fi
-
-BACKUP_DIR=~/dotfiles_old
-
-# Create dotfiles_old in homedir
-print_info "Creating $BACKUP_DIR for backup of existing dotfiles in ~"
-mkdir -p "$BACKUP_DIR"
-
-
-# prezto install
-if [ ! -d "${ZDOTDIR:-$HOME}/.zprezto" ]; then
-  if ask_for_confirmation "Install prezto?"; then
-    execute "git clone --recursive https://github.com/sorin-ionescu/prezto.git '${ZDOTDIR:-$HOME}/.zprezto'"
-  else
-    print_error "prezto is not installed!"
-    exit 1
+# link SOURCE TARGET: make TARGET a symlink to SOURCE. Anything else at TARGET
+# is moved to the same path under BACKUP_DIR, with a numeric suffix if a
+# backup from an earlier run is already there.
+link() {
+  local src=$1 dst=$2
+  if [[ -L $dst && $(readlink -- $dst) == $src ]]; then
+    ok "${(D)dst} → ${(D)src}"
+    return
   fi
-fi
+  if [[ -e $dst || -L $dst ]]; then
+    local backup=$BACKUP_DIR/${dst#$HOME/} n=0
+    local to=$backup
+    while [[ -e $to || -L $to ]]; do to=$backup.$((++n)); done
+    mkdir -p -- ${to:h} && run "moved ${(D)dst} → ${(D)to}" mv -- $dst $to || return 1
+    moved=1
+  fi
+  mkdir -p -- ${dst:h} && run "${(D)dst} → ${(D)src}" ln -s -- $src $dst
+}
 
-# Brew stuff
-if ask_for_confirmation "Install pkgs (brew/cask/mas, npm, uv, vscode)?"; then
-  pushd packages
-  if [ "$(uname)" = "Darwin" ]; then
-    if ! type "brew" >/dev/null; then
-      print_error "No homebrew found, skipping"
+# link_tree SOURCE TARGET: link each entry of SOURCE into TARGET, descending
+# into directories that already exist in TARGET, so files there that aren't
+# in SOURCE stay put.
+link_tree() {
+  local f name
+  for f in $1/*(N); do
+    name=${f:t}
+    if [[ -d $f && -d $2/$name && ! -L $2/$name ]]; then
+      link_tree $f $2/$name
     else
-      execute "brew bundle --file=Brewfile" "Homebrew & Cask & Mac AppStore & VSCode"
-    fi
-  fi
-
-  popd
-fi
-
-# Actual symlink stuff
-mkdir -p "$HOME/.npm-global"
-
-FILES_TO_SYMLINK=(
-  '.npmrc'
-
-  'zsh/zlogin'
-  'zsh/zpreztorc'
-  'zsh/zprofile'
-  'zsh/zshenv'
-  'zsh/zshrc'
-
-  'shell/curlrc'
-  'shell/inputrc'
-
-  'git/gitattributes'
-  'git/gitconfig'
-  'git/gitignore'
-)
-
-# Move any existing dotfiles in homedir to dotfiles_old directory, then
-# create symlinks from the homedir to any files in the ~/dotfiles
-# directory specified in $files
-for i in ${FILES_TO_SYMLINK[@]}; do
-  sourceFile="$PWD/$i"
-  targetFile="$HOME/.$(basename "$i")"
-  mklink "$sourceFile" "$targetFile" "$BACKUP_DIR"
-done
-
-unset FILES_TO_SYMLINK
-
-# Docker Desktop rewrites config.json, so merge into it instead of linking
-if [ -f "$HOME/.docker/config.json" ] && command -v jq >/dev/null; then
-  execute "jq '.credHelpers[\"ghcr.io\"] = \"gh\"' ~/.docker/config.json >~/.docker/config.json.new && mv ~/.docker/config.json.new ~/.docker/config.json" \
-    "docker: ghcr.io credentials from gh"
-fi
-
-# Vim
-mkdir -p $HOME/.config/nvim
-mklink "$DOTFILES_DIR/vim/vimrc" "$HOME/.config/nvim/init.vim"
-
-HAVE_VIMPLUG=1
-if test \! -f "${XDG_DATA_HOME:-$HOME/.local/share}/nvim/site/autoload/plug.vim"; then
-  if ask_for_confirmation "Install vim-plug? (vimrc might break without it)"; then
-    execute "curl -fLo '${XDG_DATA_HOME:-$HOME/.local/share}/nvim/site/autoload/plug.vim' --create-dirs \
-       https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim"
-  else
-    HAVE_VIMPLUG=0
-  fi
-fi
-
-if [ $HAVE_VIMPLUG = 1 ] && ask_for_confirmation "Update vim-plug plugins?"; then
-  execute "nvim +PlugUpdate +qall >/dev/null 2>&1"
-fi
-
-# recursive mklink
-recursive_link () {
-  for f in $1/*; do
-    fname="$(basename "$f")"
-    if [ \! -L "$2/$fname" -a -d "$2/$fname" -a -d "$f" ]; then
-      # dir to dir
-      recursive_link "$f" "$2/$fname" "$3/$fname"
-    else
-      mklink "$f" "$2/$fname" "$3"
+      link $f $2/$name
     fi
   done
 }
 
-if [ "$(uname)" = "Darwin" ]; then
-  # VSCode
-  if command -v code >/dev/null; then
-    VSC_USER_DATA="$HOME/Library/Application Support/Code/User"
-    print_info "Linking VS Code user data"
-    recursive_link "$DOTFILES_DIR/vscode" "$VSC_USER_DATA" "$BACKUP_DIR/vscode"
-  fi
+# Docker Desktop rewrites ~/.docker/config.json, so set the ghcr.io credential
+# helper in it instead of linking the whole file.
+docker_ghcr_helper() {
+  local config=$HOME/.docker/config.json
+  jq -e '.credHelpers["ghcr.io"] == "gh"' $config >/dev/null && return
+  jq '.credHelpers["ghcr.io"] = "gh"' $config >$config.new && mv -- $config.new $config
+}
 
-  # Finicky 4
-  mklink "$DOTFILES_DIR/finicky" "$HOME/.config/finicky"
+info "Dotfiles: $DOTFILES_DIR"
+ask "Link the dotfiles into ~, moving files in the way to ${(D)BACKUP_DIR}?" || exit 1
+
+# Prezto
+if [[ ! -d ${ZDOTDIR:-$HOME}/.zprezto ]]; then
+  ask "Install prezto? (the zsh config needs it)" || { fail "prezto is not installed"; exit 1 }
+  run "installed prezto" git clone --recursive \
+    https://github.com/sorin-ionescu/prezto.git ${ZDOTDIR:-$HOME}/.zprezto || exit 1
+fi
+
+# Packages
+if (( ! $+commands[brew] )) && [[ -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
+if (( $+commands[brew] )); then
+  if ask "Install packages from packages/Brewfile (brew, cask, mas, npm, uv, vscode)?"; then
+    info "Running brew bundle, this can take a while"
+    run "installed packages" brew bundle --file=$DOTFILES_DIR/packages/Brewfile
+  fi
+else
+  fail "Homebrew not found, skipping packages"
+fi
+
+# Shell and git dotfiles: ~/.<name>
+for f in zsh/{zlogin,zpreztorc,zprofile,zshenv,zshrc} \
+  shell/{curlrc,inputrc} git/{gitattributes,gitconfig,gitignore}; do
+  link $DOTFILES_DIR/$f $HOME/.${${f:t}#.}
+done
+
+# Docker
+if [[ -f $HOME/.docker/config.json ]] && (( $+commands[jq] )); then
+  run "docker: ghcr.io credentials from gh" docker_ghcr_helper
+fi
+
+# Neovim
+link $DOTFILES_DIR/vim/vimrc $HOME/.config/nvim/init.vim
+plug=${XDG_DATA_HOME:-$HOME/.local/share}/nvim/site/autoload/plug.vim
+if [[ ! -f $plug ]] && ask "Install vim-plug? (the vimrc expects it)"; then
+  run "installed vim-plug" curl -fLo $plug --create-dirs \
+    https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+fi
+if [[ -f $plug ]] && (( $+commands[nvim] )) && ask "Update vim-plug plugins?"; then
+  run "updated vim plugins" nvim --headless +PlugUpdate +qall
+fi
+
+# macOS apps
+if [[ $OSTYPE == darwin* ]]; then
+  if (( $+commands[code] )); then
+    link_tree $DOTFILES_DIR/vscode "$HOME/Library/Application Support/Code/User"
+  fi
+  link $DOTFILES_DIR/finicky $HOME/.config/finicky
 fi
 
 # Ghostty
-mklink "$DOTFILES_DIR/ghostty" "$HOME/.config/ghostty"
+link $DOTFILES_DIR/ghostty $HOME/.config/ghostty
 
-# Reload zsh settings
-source ~/.zshrc
-
-# would fail if dir is not empty
-if rmdir "$BACKUP_DIR" >/dev/null 2>&1; then
-  print_info "Removed $BACKUP_DIR since no files were backed up"
-fi
-
-print_info "Done. You can check $LOGFILE for logs."
+(( moved )) && info "Moved replaced files to ${(D)BACKUP_DIR}"
+info "Done. Open a new shell to load the changes; the log is in ${(D)LOGFILE}"

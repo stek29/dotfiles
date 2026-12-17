@@ -95,8 +95,9 @@ if [ -n "$missing" ]; then
   echo "$missing" | sed 's/^/  /'
 fi
 
-both=$(comm -12 "$(keys "Brewfile.$profile" >"$tmp/a" && echo "$tmp/a")" \
-  "$(keys "Brewfile.$other" >"$tmp/b" && echo "$tmp/b")" | grep -v '^tap ' || true)
+keys "Brewfile.$profile" >"$tmp/mine"
+keys "Brewfile.$other" >"$tmp/theirs"
+both=$(comm -12 "$tmp/mine" "$tmp/theirs" | grep -v '^tap ' || true)
 if [ -n "$both" ]; then
   echo
   echo "In both Brewfile.$profile and Brewfile.$other; move to Brewfile (shared):"
