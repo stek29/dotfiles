@@ -42,9 +42,10 @@ command -v code >/dev/null 2>&1 || skip="$skip --no-vscode"
 HOMEBREW_NO_AUTO_UPDATE=1 brew bundle dump --force $skip --file="$tmp/installed"
 
 # Print each entry as `kind "name"<TAB>line`, without comments or Ruby code.
+# App Store apps are keyed by id too: two apps can share a name.
 entries() {
   [ -f "$1" ] || return 0
-  sed -n -E 's/^((tap|brew|cask|mas|vscode|npm|uv|krew|go|cargo) "[^"]+").*/\1	&/p' "$1"
+  sed -n -E 's/^((tap|brew|cask|mas|vscode|npm|uv|krew|go|cargo) "[^"]+"(, id: [0-9]+)?).*/\1	&/p' "$1"
 }
 keys() { entries "$1" | cut -f1 | sort -u; }
 

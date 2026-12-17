@@ -147,7 +147,7 @@ cask "slack"
 cask "spotify"
 cask "stablyai/orca/orca", trusted: true
 cask "stek29/blipguard/blipguard"
-cask "stek29/dotfiles/mainspring", trusted: true
+cask "stek29/dotfiles/mainspring"
 cask "swiftdefaultappsprefpane"
 cask "tailscale-app"
 cask "telegram-desktop"
@@ -172,7 +172,9 @@ mas "Dark Reader for Safari", id: 1438243180
 mas "Discovery", id: 1381004916
 mas "Ice Cubes", id: 6444915884
 mas "Keynote", id: 361285480
+mas "Keynote", id: 409183694
 mas "Numbers", id: 361304891
+mas "Pages", id: 361309726
 mas "Pages", id: 409201541
 mas "StatusClock", id: 552792489
 mas "WireGuard", id: 1451685025
