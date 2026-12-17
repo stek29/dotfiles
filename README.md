@@ -7,8 +7,7 @@ The install script will:
 - back up any existing dotfiles in your home directory to `~/dotfiles_old/`
 - create symlinks to the dotfiles in `~/dotfiles/` in your home directory
 - clone the `prezto` repository from GitHub (for use with `zsh`)
-- install Homebrew bundle packages (brew/cask/mas) on macOS if Homebrew is available
-- install Python packages via `pip3`
+- install Homebrew bundle packages (brew/cask/mas/npm/uv/vscode) on macOS if Homebrew is available
 - link VS Code user settings on macOS (if `code` is available)
 - link Finicky config on macOS
 - link Ghostty config

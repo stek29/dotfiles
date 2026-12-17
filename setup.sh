@@ -120,7 +120,7 @@ if [ ! -d "${ZDOTDIR:-$HOME}/.zprezto" ]; then
 fi
 
 # Brew stuff
-if ask_for_confirmation "Install pkgs (brew/cask/mas, pip3, npm, vscode)?"; then
+if ask_for_confirmation "Install pkgs (brew/cask/mas, npm, uv, vscode)?"; then
   pushd packages
   if [ "$(uname)" = "Darwin" ]; then
     if ! type "brew" >/dev/null; then
@@ -130,8 +130,6 @@ if ask_for_confirmation "Install pkgs (brew/cask/mas, pip3, npm, vscode)?"; then
       execute "brew bundle --file=Brewfile" "Homebrew & Cask & Mac AppStore & VSCode"
     fi
   fi
-
-  execute "pip3 install -U -r requirements3.txt" "pip3"
 
   popd
 fi
