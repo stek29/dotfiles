@@ -48,11 +48,6 @@ __copy_function() {
   eval "${_/$1/$2}"
 }
 
-__rename_function() {
-  copy_function "$@" || return
-  unset -f "$1"
-}
-
 # if there's ~/.venv -- activate it and hide prompt for it
 # however, disable_prompt should be unset when running deactivate
 # so wrap original deactivate function
@@ -73,7 +68,7 @@ autoload -Uz __extended_logout_setup && __extended_logout_setup && unfunction __
 # enable atuin shell integration but only if it exists
 if (( $+commands[atuin] )); then
   source <(atuin init zsh --disable-up-arrow)
-# enable atuin shell integration but only if it exists
+# otherwise fall back to fzf shell integration
 elif (( $+commands[fzf] )); then
   source <(fzf --zsh)
 fi

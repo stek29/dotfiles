@@ -11,13 +11,14 @@ The install script will:
 - install Python packages via `pip3`
 - link VS Code user settings on macOS (if `code` is available)
 - link Finicky config on macOS
+- link Ghostty config
 - point Docker's `ghcr.io` credentials at `bin/docker-credential-gh`
+- install `vim-plug` for Neovim and optionally update plugins
 
 Scripts in `bin/` are on `PATH` (`zsh/zprofile`). Among them are credential
 helpers: `docker-credential-gh` (ghcr.io from `gh auth token`) and
 `git-credential-fj` (Codeberg from `fj -H codeberg.org auth login`, wired in
 `git/gitconfig`).
-- install `vim-plug` for Neovim and optionally update plugins
 
 ## Installation
 
@@ -33,6 +34,12 @@ $ ./setup.sh
 
 The dotfiles can be easily extended to suit additional local
 requirements by using the following files:
+
+#### `~/.zshenv.local`
+
+If the `~/.zshenv.local` file exists, it will be automatically sourced
+at the end of `.zshenv`, which every zsh reads, including non-interactive
+ones. Keep it to environment variables.
 
 #### `~/.zprofile.local`
 
@@ -73,6 +80,7 @@ unset pmodules
 #### `~/.zfunc`
 This directory is automatically added to the zsh `fpath`, which allows putting local
 specific zsh functions there: completions or other autoloaded stuff.
+Shared functions live in [`zsh/zfunc`](zsh/zfunc), which is also on `fpath`.
 
 #### `~/.gitconfig.local`
 If the `~/.gitconfig.local` file exists, it will be automatically
