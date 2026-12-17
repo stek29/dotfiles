@@ -38,7 +38,6 @@ typeset -gU cdpath fpath mailpath path
 path=(
   $HOME/go/bin(/N)
   $HOME/.krew/bin(/N)
-  $HOME/.npm-global/bin(/N)
   $HOME/{,s}bin(N)
   $HOME/.local/bin(/N)
   $HOME/dotfiles/bin(/N)
