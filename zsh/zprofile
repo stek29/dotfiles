@@ -40,6 +40,7 @@ path=(
   $HOME/.krew/bin(/N)
   $HOME/.npm-global/bin(/N)
   $HOME/{,s}bin(N)
+  $HOME/.local/bin(/N)
   $HOME/dotfiles/bin(/N)
   /opt/{homebrew,local}/{,s}bin(N)
   /usr/local/{,s}bin(N)

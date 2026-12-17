@@ -146,6 +146,7 @@ mas "StatusClock", id: 552792489
 mas "WireGuard", id: 1451685025
 mas "Xcode", id: 497799835
 npm "wscat"
+uv "argcomplete"
 vscode "amodio.restore-editors"
 vscode "ban.spellright"
 vscode "eamodio.gitlens"
