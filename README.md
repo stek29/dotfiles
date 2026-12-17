@@ -27,6 +27,27 @@ $ cd ~/dotfiles
 $ ./setup.sh
 ```
 
+## Packages
+
+[`packages/Brewfile`](packages/Brewfile) lists packages for every Mac. It then
+loads `packages/Brewfile.work` or `packages/Brewfile.personal`, and finally
+`~/.Brewfile.local` if it exists.
+
+A Mac whose short hostname ends in `-osx` is a work Mac; any other is
+personal. This is the same rule [`finicky/finicky.ts`](finicky/finicky.ts) uses.
+Set `DOTFILES_PROFILE` in `~/.zprofile.local` to override it.
+
+To update the lists, run `packages/generate.sh`. It rewrites only this Mac's
+profile file and lists what needs moving by hand: shared entries that aren't
+installed here, and entries that are in both profile files.
+
+The repo is also a Homebrew tap for casks in [`Casks/`](Casks):
+
+```sh
+brew tap stek29/dotfiles https://github.com/stek29/dotfiles
+brew trust stek29/dotfiles
+```
+
 ## Customize
 
 ### Local Settings
@@ -80,6 +101,10 @@ unset pmodules
 This directory is automatically added to the zsh `fpath`, which allows putting local
 specific zsh functions there: completions or other autoloaded stuff.
 Shared functions live in [`zsh/zfunc`](zsh/zfunc), which is also on `fpath`.
+
+#### `~/.Brewfile.local`
+If the `~/.Brewfile.local` file exists, `packages/Brewfile` loads it last.
+Use it for packages on this Mac only; `packages/generate.sh` never edits it.
 
 #### `~/.gitconfig.local`
 If the `~/.gitconfig.local` file exists, it will be automatically

@@ -1,3 +1,14 @@
+# Work or personal Mac, by the same rule as finicky/finicky.ts and
+# packages/Brewfile: a short hostname ending in "-osx" is a work Mac.
+# Set DOTFILES_PROFILE in ~/.zprofile.local to override.
+if [[ -z "$DOTFILES_PROFILE" ]]; then
+  if [[ "${HOST%%.*}" == *-osx ]]; then
+    export DOTFILES_PROFILE=work
+  else
+    export DOTFILES_PROFILE=personal
+  fi
+fi
+
 if [[ -z "$BROWSER" && "$OSTYPE" == darwin* ]]; then
   export BROWSER='open'
 fi
@@ -67,3 +78,6 @@ export LESS="${less_options[*]}"
 if [[ -r "${ZDOTDIR:-$HOME}/.zprofile.local" ]]; then
   source "${ZDOTDIR:-$HOME}/.zprofile.local"
 fi
+
+# brew only passes HOMEBREW_* variables through to Brewfiles.
+export HOMEBREW_DOTFILES_PROFILE="$DOTFILES_PROFILE"
