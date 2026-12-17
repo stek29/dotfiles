@@ -1,7 +1,9 @@
 # Packages for work Macs only; loaded by packages/Brewfile.
 # Rewritten by packages/generate.sh on a work Mac.
+tap "4ier/tap"
 tap "jetbrains/utils"
 tap "warrensbox/tap"
+brew "4ier/tap/notion-cli", trusted: true
 brew "atuin"
 brew "awscurl"
 brew "colima", restart_service: :changed
@@ -18,11 +20,11 @@ brew "librsvg"
 brew "lima"
 brew "lima-additional-guestagents"
 brew "maven"
-brew "openjdk"
-brew "openjdk@21"
+brew "openjdk@25"
 brew "qemu"
 brew "tfmigrate"
 cask "beekeeper-studio"
+cask "jordanbaird-ice"
 cask "macfuse"
 cask "macs-fan-control"
 cask "steam"
