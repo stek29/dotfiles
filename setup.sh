@@ -167,6 +167,12 @@ done
 
 unset FILES_TO_SYMLINK
 
+# Docker Desktop rewrites config.json, so merge into it instead of linking
+if [ -f "$HOME/.docker/config.json" ] && command -v jq >/dev/null; then
+  execute "jq '.credHelpers[\"ghcr.io\"] = \"gh\"' ~/.docker/config.json >~/.docker/config.json.new && mv ~/.docker/config.json.new ~/.docker/config.json" \
+    "docker: ghcr.io credentials from gh"
+fi
+
 # Vim
 mkdir -p $HOME/.config/nvim
 mklink "$DOTFILES_DIR/vim/vimrc" "$HOME/.config/nvim/init.vim"

@@ -90,3 +90,7 @@
 	diffFilter = delta --color-only
 [delta]
 	navigate = true
+
+[credential "https://codeberg.org"]
+	helper = 
+	helper = fj

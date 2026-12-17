@@ -32,6 +32,7 @@ brew "evgfitil/tap/qx", trusted: true
 brew "eza"
 brew "ffmpeg"
 brew "findutils"
+brew "forgejo-cli"
 brew "fswatch"
 brew "fzf"
 brew "gcc"

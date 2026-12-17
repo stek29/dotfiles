@@ -11,6 +11,12 @@ The install script will:
 - install Python packages via `pip3`
 - link VS Code user settings on macOS (if `code` is available)
 - link Finicky config on macOS
+- point Docker's `ghcr.io` credentials at `bin/docker-credential-gh`
+
+Scripts in `bin/` are on `PATH` (`zsh/zprofile`). Among them are credential
+helpers: `docker-credential-gh` (ghcr.io from `gh auth token`) and
+`git-credential-fj` (Codeberg from `fj -H codeberg.org auth login`, wired in
+`git/gitconfig`).
 - install `vim-plug` for Neovim and optionally update plugins
 
 ## Installation
