@@ -35,7 +35,8 @@ alias gss='git status -sb'
 # Temporary reminder while switching from gs to gst.
 unalias gs 2>/dev/null
 function gs() {
-  print -u2 -- 'gs: use gst for git status (gs also names Ghostscript).'
+  print -u2 -- 'gs: use gst for git status (gs also names Ghostscript). continuing in 1 second.'
+  sleep 1
   git status "$@"
 }
 
