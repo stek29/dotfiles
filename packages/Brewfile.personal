@@ -40,7 +40,6 @@ cask "netnewswire"
 cask "obs"
 cask "portfolioperformance"
 cask "rustdesk"
-cask "thaw@beta"
 cask "the-unarchiver"
 cask "whatsapp"
 cask "windows-app"
@@ -55,6 +54,7 @@ mas "Keynote", id: 361285480
 mas "Numbers", id: 361304891
 mas "Pages", id: 361309726
 npm "pnpm"
+npm "wscat"
 npm "yarn"
 uv "mpremote"
 vscode "denoland.vscode-deno"

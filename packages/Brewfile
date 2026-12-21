@@ -128,6 +128,7 @@ cask "stek29/blipguard/blipguard"
 cask "stek29/dotfiles/mainspring"
 cask "swiftdefaultappsprefpane"
 cask "tailscale-app"
+cask "thaw@beta"
 cask "telegram-desktop"
 cask "temurin"
 cask "throneproj/tap/throne", trusted: true
@@ -143,7 +144,6 @@ mas "Dark Reader for Safari", id: 1438243180
 mas "StatusClock", id: 552792489
 mas "WireGuard", id: 1451685025
 mas "Xcode", id: 497799835
-npm "wscat"
 uv "argcomplete"
 uv "ipython"
 uv "yamllint"
