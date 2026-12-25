@@ -1,0 +1,24 @@
+#!/bin/sh
+# ssh with a key read from 1Password, held in a temporary ssh-agent.
+# Nothing is written to disk; the agent exits with the session.
+#
+# Usage: SSH_1P_KEY=op://vault/item ssh-1p [ssh arguments]
+set -u
+
+: "${SSH_1P_KEY:?set it to the SSH key item, e.g. op://vault/item}"
+
+# First pass: run this script again inside a temporary agent.
+if [ -z "${SSH_1P_AGENT:-}" ]; then
+  exec env SSH_1P_AGENT=1 ssh-agent "$0" "$@"
+fi
+unset SSH_1P_AGENT
+
+op read "$SSH_1P_KEY/private key?ssh-format=openssh" | ssh-add -q - || exit
+
+# Options here override ~/.ssh/config: use this agent, and never reuse
+# a connection that was opened with another key.
+exec ssh \
+  -o IdentityAgent="$SSH_AUTH_SOCK" \
+  -o IdentitiesOnly=no \
+  -o ControlPath=none \
+  "$@"
