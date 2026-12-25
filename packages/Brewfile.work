@@ -25,7 +25,6 @@ brew "tfmigrate"
 cask "beekeeper-studio"
 cask "macfuse"
 cask "macs-fan-control"
-cask "steam"
 cask "telegram"
 cask "temurin@11"
 cask "warrensbox/tap/tfswitch", trusted: true
