@@ -1,0 +1,249 @@
+#!/usr/bin/env -S uv run --quiet --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
+"""Run a stdio MCP server with some of its tools removed.
+
+Hidden tools are dropped from tools/list, and calls to them are refused without
+reaching the server. Everything else passes through.
+
+    mcp-filter --deny 'delete_*,drop_table' -- npx -y some-mcp-server@1.2.3
+
+The same from the environment, for clients that only take a command and env:
+
+    MCP_FILTER_COMMAND='npx -y some-mcp-server@1.2.3'
+    MCP_FILTER_DENY='delete_*,drop_table'
+    MCP_FILTER_ALLOW='...'
+
+Patterns are case-sensitive globs separated by commas or whitespace. With an
+allow list, only matching tools are kept; deny always wins. Flags add to the
+patterns from the environment, and a command after -- replaces
+MCP_FILTER_COMMAND. The server inherits the rest of the environment.
+"""
+
+import argparse
+import json
+import os
+import re
+import shlex
+import signal
+import subprocess
+import sys
+import threading
+from fnmatch import fnmatchcase
+
+ENV_PREFIX = "MCP_FILTER_"
+EXIT_GRACE_SECONDS = 5
+INVALID_PARAMS = -32602
+
+
+def log(message):
+    print(f"mcp-filter: {message}", file=sys.stderr, flush=True)
+
+
+def split_patterns(values):
+    return [p for value in values for p in re.split(r"[,\s]+", value) if p]
+
+
+def parse_config():
+    parser = argparse.ArgumentParser(
+        prog="mcp-filter",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("--allow", action="append", default=[], metavar="GLOBS")
+    parser.add_argument("--deny", action="append", default=[], metavar="GLOBS")
+    parser.add_argument("command", nargs="*", help="server command, after --")
+    args = parser.parse_args()
+
+    env = os.environ
+    command = args.command or shlex.split(env.get(ENV_PREFIX + "COMMAND", ""))
+    if not command:
+        parser.error(f"no server command: pass it after -- or set {ENV_PREFIX}COMMAND")
+
+    # A misspelled variable would otherwise silently leave tools exposed.
+    known = {ENV_PREFIX + name for name in ("COMMAND", "ALLOW", "DENY")}
+    unknown = sorted(k for k in env if k.startswith(ENV_PREFIX) and k not in known)
+    if unknown:
+        parser.error(f"unknown variables: {', '.join(unknown)}")
+
+    allow = split_patterns([env.get(ENV_PREFIX + "ALLOW", ""), *args.allow])
+    deny = split_patterns([env.get(ENV_PREFIX + "DENY", ""), *args.deny])
+    return command, allow, deny
+
+
+class Filter:
+    def __init__(self, allow, deny):
+        self.allow = allow
+        self.deny = deny
+        self.list_ids = set()  # tools/list requests awaiting a response
+        self.unmatched = {*allow, *deny}
+        self.lock = threading.Lock()
+
+    def permits(self, name):
+        if not isinstance(name, str):
+            return False
+        if any(fnmatchcase(name, p) for p in self.deny):
+            return False
+        return not self.allow or any(fnmatchcase(name, p) for p in self.allow)
+
+    def from_client(self, message):
+        """Return (message to forward or None, reply to the client or None)."""
+        if not isinstance(message, dict):
+            return message, None
+        method = message.get("method")
+        if method == "tools/list" and "id" in message:
+            with self.lock:
+                self.list_ids.add(json.dumps(message["id"]))
+        elif method == "tools/call":
+            params = message.get("params")
+            name = params.get("name") if isinstance(params, dict) else None
+            if not self.permits(name):
+                log(f"refused call to {name!r}")
+                if "id" not in message:
+                    return None, None
+                error = {"code": INVALID_PARAMS, "message": f"Unknown tool: {name}"}
+                return None, {"jsonrpc": "2.0", "id": message["id"], "error": error}
+        return message, None
+
+    def from_server(self, message):
+        """Filter a tools/list response in place; return whether it was one."""
+        if not isinstance(message, dict) or "method" in message or "id" not in message:
+            return False
+        key = json.dumps(message["id"])
+        with self.lock:
+            if key not in self.list_ids:
+                return False
+            self.list_ids.discard(key)
+        result = message.get("result")
+        if not isinstance(result, dict) or not isinstance(result.get("tools"), list):
+            return False
+        names = [t.get("name") if isinstance(t, dict) else None for t in result["tools"]]
+        result["tools"] = [t for t, n in zip(result["tools"], names) if self.permits(n)]
+        self.unmatched -= {
+            p for p in self.unmatched for n in names if n and fnmatchcase(n, p)
+        }
+        if not result.get("nextCursor") and self.unmatched:
+            log(f"patterns matching no tool: {', '.join(sorted(self.unmatched))}")
+            self.unmatched.clear()  # say it once
+        return True
+
+
+def encode(message):
+    return json.dumps(message, separators=(",", ":")).encode() + b"\n"
+
+
+def signal_server(server, signum):
+    try:
+        os.killpg(server.pid, signum)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+def stop_server(server, grace=EXIT_GRACE_SECONDS):
+    """Give the server `grace` seconds to exit by itself, then make it."""
+    try:
+        server.wait(grace)
+    except subprocess.TimeoutExpired:
+        signal_server(server, signal.SIGTERM)
+        try:
+            server.wait(EXIT_GRACE_SECONDS)
+        except subprocess.TimeoutExpired:
+            signal_server(server, signal.SIGKILL)
+            server.wait()
+
+
+def end_leftovers(server):
+    """Once the server exits, end children it left, which could hold its stdout open."""
+    server.wait()
+    signal_server(server, signal.SIGKILL)
+
+
+def main():
+    command, allow, deny = parse_config()
+    tools = Filter(allow, deny)
+    server_env = {k: v for k, v in os.environ.items() if not k.startswith(ENV_PREFIX)}
+    try:
+        # Its own process group, so launchers such as npx stop with their children.
+        server = subprocess.Popen(
+            command,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            env=server_env,
+            start_new_session=True,
+        )
+    except OSError as error:
+        sys.exit(f"mcp-filter: can't start {command[0]}: {error.strerror}")
+
+    def on_signal(_signum, _frame):
+        # In a thread, as this one may be inside server.wait().
+        threading.Thread(target=stop_server, args=(server, 0), daemon=True).start()
+
+    for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(signum, on_signal)
+
+    output_lock = threading.Lock()
+
+    def send_client(line):
+        with output_lock:
+            sys.stdout.buffer.write(line)
+            sys.stdout.buffer.flush()
+
+    def pump_client():
+        try:
+            for line in sys.stdin.buffer:
+                if not line.strip():
+                    continue
+                try:
+                    message = json.loads(line)
+                except ValueError:
+                    # The server might read it differently, so it can't be let through.
+                    log("dropped a client message that isn't JSON")
+                    continue
+                batch = isinstance(message, list)
+                results = [tools.from_client(m) for m in (message if batch else [message])]
+                forward = [m for m, _ in results if m is not None]
+                replies = [r for _, r in results if r is not None]
+                # Re-encoded, so the server sees exactly what was checked.
+                if forward:
+                    server.stdin.write(encode(forward if batch else forward[0]))
+                    server.stdin.flush()
+                if replies:
+                    send_client(encode(replies if batch else replies[0]))
+        except OSError:
+            pass  # either side has gone away
+        finally:
+            try:
+                server.stdin.close()
+            except OSError:
+                pass
+            stop_server(server)
+
+    threading.Thread(target=pump_client, daemon=True).start()
+    leftovers = threading.Thread(target=end_leftovers, args=(server,), daemon=True)
+    leftovers.start()
+
+    try:
+        for line in server.stdout:
+            try:
+                message = json.loads(line)
+            except ValueError:
+                message = None
+            messages = message if isinstance(message, list) else [message]
+            # Filters every message in a batch before any() can stop early.
+            filtered = [tools.from_server(m) for m in messages]
+            send_client(encode(message) if any(filtered) else line)
+    except BrokenPipeError:
+        stop_server(server, 0)
+
+    stop_server(server)
+    leftovers.join()
+    code = server.returncode or 0
+    sys.stderr.flush()
+    # The client thread may still be blocked on stdin, which a normal exit trips over.
+    os._exit(128 - code if code < 0 else code)
+
+
+if __name__ == "__main__":
+    main()

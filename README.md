@@ -19,6 +19,9 @@ helpers: `docker-credential-gh` (ghcr.io from `gh auth token`) and
 `git-credential-fj` (Codeberg from `fj -H codeberg.org auth login`, wired in
 `git/gitconfig`).
 
+`mcp-filter` runs any stdio MCP server with some of its tools removed, set by
+flags or `MCP_FILTER_*` variables; see `mcp-filter --help`.
+
 ## Installation
 
 ```sh
