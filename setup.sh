@@ -89,6 +89,15 @@ docker_ghcr_helper() {
   jq '.credHelpers["ghcr.io"] = "gh"' $config >$config.new && mv -- $config.new $config
 }
 
+# Same for the registry of every Gitea instance gt is signed in to.
+docker_gt_helper() {
+  local config=$HOME/.docker/config.json hosts
+  hosts=$(gt auth status --json host 2>/dev/null | jq -c 'map(.host | sub("^[a-z]+://"; ""))') || return 0
+  jq -e --argjson h "$hosts" '. as $c | all($h[]; $c.credHelpers[.] == "gt")' $config >/dev/null && return
+  jq --argjson h "$hosts" 'reduce $h[] as $x (.; .credHelpers[$x] = "gt")' $config >$config.new &&
+    mv -- $config.new $config
+}
+
 info "Dotfiles: $DOTFILES_DIR"
 ask "Link the dotfiles into ~, moving files in the way to ${(D)BACKUP_DIR}?" || exit 1
 
@@ -121,6 +130,7 @@ done
 # Docker
 if [[ -f $HOME/.docker/config.json ]] && (( $+commands[jq] )); then
   run "docker: ghcr.io credentials from gh" docker_ghcr_helper
+  (( $+commands[gt] )) && run "docker: Gitea registry credentials from gt" docker_gt_helper
 fi
 
 # Neovim

@@ -12,10 +12,12 @@ The install script will:
 - link Finicky config on macOS
 - link Ghostty config
 - point Docker's `ghcr.io` credentials at `bin/docker-credential-gh`
+- point Docker's credentials for each Gitea instance `gt` is signed in to at `bin/docker-credential-gt`
 - install `vim-plug` for Neovim and optionally update plugins
 
 Scripts in `bin/` are on `PATH` (`zsh/zprofile`). Among them are credential
-helpers: `docker-credential-gh` (ghcr.io from `gh auth token`) and
+helpers: `docker-credential-gh` (ghcr.io from `gh auth token`),
+`docker-credential-gt` (a Gitea registry from `gt auth token`) and
 `git-credential-fj` (Codeberg from `fj -H codeberg.org auth login`, wired in
 `git/gitconfig`).
 
