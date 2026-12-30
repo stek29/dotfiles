@@ -1,15 +1,16 @@
 cask "discord-phoenix" do
   arch arm: "arm64", intel: "x64"
 
-  version "2.0.101321"
-  sha256 arm:   "ba983368bb65394683e5b7fcad5e15800ddbc1ef2a480c165199131518e33e93",
-         intel: "4b7bda5c9f86b165516be215a93a03f2da20d7cc6fad0c907c920e824c541662"
+  version "2.0.101652"
+  sha256 arm:   "d92a1b7876cbd16f6d8b67c143783d39511862d5490fb4c549039a0d363b8c97",
+         intel: "79ad85fcc579b68a5c0345f4f8d6028380632f56a20d424d044518c353a3b616"
 
   url "https://stable.dl2.discordapp.net/distro/phoenix/stable/osx/#{arch}/#{version}/full.distro"
   name "Discord Phoenix"
   desc "Native Discord client in early access"
   homepage "https://discord.com/"
 
+  # Follows the newest build Sunbird supports, which can trail Discord's own latest.
   livecheck do
     url "https://assets.sunbird.tools/discord.json"
     strategy :json do |json|

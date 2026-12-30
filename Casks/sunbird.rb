@@ -1,17 +1,16 @@
 cask "sunbird" do
-  version "2026.12.17.1810-f215d3acb"
-  sha256 "55ad2b7d92a4af823c5b495f2f564df0b00b3165f71b410580b815875d8236eb"
+  version "0.8.9"
+  sha256 "2449a54db974f4e73af7b5227c78c998b7db7c2267b38474b9623923bd70b19b"
 
-  url "https://assets.sunbird.tools/plugins/sunbird-macos.sh"
+  url "https://raw.githubusercontent.com/sunbird-tools/sunbird/v#{version}/scripts/sunbird-macos.sh",
+      verified: "raw.githubusercontent.com/sunbird-tools/sunbird/"
   name "Sunbird"
   desc "Plugin loader for Discord Phoenix"
   homepage "https://sunbird.tools/"
 
   livecheck do
-    url "https://assets.sunbird.tools/version.json"
-    strategy :json do |json|
-      json["loader"]
-    end
+    url "https://github.com/sunbird-tools/sunbird"
+    strategy :github_latest
   end
 
   depends_on cask: "stek29/dotfiles/discord-phoenix"
