@@ -12,6 +12,7 @@ cask "sunbird" do
     strategy :github_latest
   end
 
+  auto_updates true
   depends_on cask: "stek29/dotfiles/discord-phoenix"
   depends_on macos: :ventura
   container type: :naked
