@@ -1,0 +1,80 @@
+name: Bump casks
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bump-casks
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    # Scheduled runs would only fail in forks.
+    if: github.repository == 'stek29/dotfiles'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      TAP: stek29/dotfiles
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+    steps:
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@8cb84bb24421587dec8b6428eaff69339e71b29c # 2026.12.28.1
+
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # setup-homebrew only does this for repositories named homebrew-*.
+      - name: Use checkout as the tap
+        run: |
+          tap_dir="$(brew --repository)/Library/Taps/stek29/homebrew-dotfiles"
+          mkdir -p "$(dirname "$tap_dir")"
+          ln -s "$GITHUB_WORKSPACE" "$tap_dir"
+          brew trust --tap "$TAP"
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Bump outdated casks
+        run: |
+          brew livecheck --quiet --json --tap "$TAP" > "$RUNNER_TEMP/livecheck.json"
+          jq . "$RUNNER_TEMP/livecheck.json"
+
+          failed=0
+          while read -r cask; do
+            echo "::error::livecheck failed for $cask"
+            failed=1
+          done < <(jq -r '.[] | select(.version == null) | .cask' "$RUNNER_TEMP/livecheck.json")
+
+          while read -r cask current latest; do
+            echo "::group::$cask $current -> $latest"
+            audit_args=(--cask --online)
+            # The rosetta audit doesn't run preflight steps, which is where Discord.app is unpacked.
+            [ "$cask" = discord-phoenix ] && audit_args+=(--except=rosetta)
+            # Updates version and checksums, and runs brew style. The audit is separate because
+            # bump-cask-pr can't skip individual checks.
+            if brew bump-cask-pr --write-only --no-audit --version "$latest" "$TAP/$cask" </dev/null &&
+              brew audit "${audit_args[@]}" "$TAP/$cask" </dev/null; then
+              git commit -m "$cask $latest" -- "Casks/$cask.rb"
+              echo "- $cask: $current → $latest" >> "$GITHUB_STEP_SUMMARY"
+            else
+              # Restored so the other casks can still be bumped.
+              git checkout -- "Casks/$cask.rb"
+              echo "::error::could not bump $cask to $latest"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done < <(jq -r '.[] | select(.version.outdated) | [.cask, .version.current, .version.latest] | join(" ")' "$RUNNER_TEMP/livecheck.json")
+
+          if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]; then
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+          exit "$failed"
