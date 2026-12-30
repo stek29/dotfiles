@@ -2,8 +2,7 @@ cask "sunbird" do
   version "0.8.9"
   sha256 "2449a54db974f4e73af7b5227c78c998b7db7c2267b38474b9623923bd70b19b"
 
-  url "https://raw.githubusercontent.com/sunbird-tools/sunbird/v#{version}/scripts/sunbird-macos.sh",
-      verified: "raw.githubusercontent.com/sunbird-tools/sunbird/"
+  url "https://raw.githubusercontent.com/sunbird-tools/sunbird/v#{version}/scripts/sunbird-macos.sh"
   name "Sunbird"
   desc "Plugin loader for Discord Phoenix"
   homepage "https://sunbird.tools/"
