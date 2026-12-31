@@ -1,6 +1,6 @@
 cask "sunbird" do
-  version "0.8.9"
-  sha256 "2449a54db974f4e73af7b5227c78c998b7db7c2267b38474b9623923bd70b19b"
+  version "0.9.0"
+  sha256 "3bb7cd4b37812bad18fde39ea72d72c21ebdc687eb014553726455af035a05a1"
 
   url "https://raw.githubusercontent.com/sunbird-tools/sunbird/v#{version}/scripts/sunbird-macos.sh"
   name "Sunbird"
