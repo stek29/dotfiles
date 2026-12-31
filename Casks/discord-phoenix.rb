@@ -1,9 +1,9 @@
 cask "discord-phoenix" do
   arch arm: "arm64", intel: "x64"
 
-  version "2.0.101652"
-  sha256 arm:   "d92a1b7876cbd16f6d8b67c143783d39511862d5490fb4c549039a0d363b8c97",
-         intel: "79ad85fcc579b68a5c0345f4f8d6028380632f56a20d424d044518c353a3b616"
+  version "2.0.102170"
+  sha256 arm:   "7899e28d4deeb34a2382c777e67c19bba81bc34ec0172c85ddcd1ccc6b6391de",
+         intel: "234f767644a9ce518269632150fdf7acabbeed16bff194089d10cebfd806caba"
 
   url "https://stable.dl2.discordapp.net/distro/phoenix/stable/osx/#{arch}/#{version}/full.distro"
   name "Discord Phoenix"
